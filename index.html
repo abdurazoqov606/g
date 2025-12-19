@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GEOGRAFIYA 9 - ULTIMATE EDITION</title>
+    <style>
+        /* --- GLOBAL STYLES --- */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; 
+            font-family: 'Verdana', sans-serif; overflow: hidden; background: #000;
+        }
+
+        /* --- SAHIFA BOSHQARUVI --- */
+        .page {
+            display: none; width: 100vw; height: 100vh;
+            background-size: cover; background-position: center;
+            position: relative; overflow: hidden;
+            transition: all 0.5s ease-in-out;
+        }
+        .active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+        /* --- 1-SAHIFA: XARITA --- */
+        #page1 { background-image: url('xarita.jpg'); }
+        .welcome-sidebar {
+            position: absolute; top: 15px; left: 15px;
+            background: rgba(0, 0, 0, 0.8); padding: 15px;
+            border-radius: 12px; border: 2px solid gold; color: white;
+            max-width: 280px; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+        .welcome-sidebar h3 { margin: 0 0 10px 0; color: gold; font-size: 16px; }
+        .welcome-sidebar p { margin: 5px 0; font-size: 13px; line-height: 1.4; }
+
+        /* --- 2-SAHIFA: BARABAN --- */
+        #page2 { background-image: url('2sahifa.jpg'); }
+        .wheel-wrapper {
+            position: relative; width: 78vmin; height: 78vmin;
+            max-width: 480px; max-height: 480px;
+            margin-bottom: 10px;
+        }
+        #main-wheel {
+            width: 100%; height: 100%; border-radius: 50%;
+            border: 12px solid #333; box-shadow: 0 0 40px rgba(255,255,255,0.5);
+            transition: transform 10s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+        .pointer-needle {
+            position: absolute; top: -25px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 20px solid transparent;
+            border-right: 20px solid transparent; border-top: 45px solid #ff0000;
+            z-index: 1000; filter: drop-shadow(0 0 5px black);
+        }
+
+        /* --- OVERLAYS & GRIDS --- */
+        .overlay-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.97); z-index: 5000; padding: 20px;
+            overflow-y: auto; text-align: center;
+        }
+        .grid-system {
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            gap: 10px; max-width: 700px; margin: 25px auto;
+        }
+        .q-card {
+            background: linear-gradient(145deg, #222, #000); color: #fff;
+            padding: 20px 5px; border: 1px solid #444; border-radius: 8px;
+            cursor: pointer; font-size: 20px; font-weight: bold; transition: 0.3s;
+        }
+        .q-card:hover { border-color: gold; transform: translateY(-3px); }
+        .q-card.locked { visibility: hidden; pointer-events: none; }
+
+        /* --- 3-SAHIFA: COLORFUL GRID --- */
+        #page3 { background-image: url('3sahifa.jpg'); padding-top: 60px; }
+        .mega-grid {
+            display: grid; grid-template-columns: repeat(6, 1fr);
+            gap: 8px; width: 92%; max-width: 900px;
+        }
+        .rainbow-card {
+            border: none; color: white; font-weight: 900;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            text-shadow: 1px 1px 3px #000;
+        }
+
+        /* --- BUTTONS --- */
+        .master-btn {
+            padding: 18px 45px; font-size: 22px; background: #e60000;
+            color: #fff; border: none; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 0 15px #e60000; text-transform: uppercase; font-weight: bold;
+        }
+        .master-btn:active { transform: scale(0.95); }
+        .pulse { animation: pulseAnim 1.5s infinite; }
+        @keyframes pulseAnim {
+            0% { box-shadow: 0 0 0 0 rgba(230,0,0,0.7); }
+            70% { box-shadow: 0 0 0 25px rgba(230,0,0,0); }
+            100% { box-shadow: 0 0 0 0 rgba(230,0,0,0); }
+        }
+
+        .nav-link {
+            position: absolute; top: 15px; padding: 10px 20px;
+            background: #ffcc00; color: #000; border: none;
+            border-radius: 8px; font-weight: 800; cursor: pointer;
+        }
+
+        /* --- SAVOL OYNASI --- */
+        .final-q-box {
+            display: none; position: fixed; top:0; left:0; width:100%; height:100%;
+            background: radial-gradient(circle, #001a33, #000); z-index: 9000;
+            flex-direction: column; align-items: center; justify-content: center; padding: 40px;
+        }
+        #question-text { font-size: 28px; color: #fff; margin-bottom: 30px; line-height: 1.5; }
+        #answer-text { 
+            font-size: 24px; color: #00ff00; padding: 20px;
+            border: 2px solid #00ff00; border-radius: 15px; margin-bottom: 30px;
+            display: none; background: rgba(0,255,0,0.1);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            position: fixed; bottom: 0; width: 100%; height: 45px;
+            background: rgba(0,0,0,0.9); display: flex; 
+            justify-content: space-around; align-items: center;
+            font-size: 12px; color: #aaa; border-top: 1px solid gold;
+        }
+        .social-tag img { width: 18px; vertical-align: middle; margin-right: 5px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO ELEMENTS -->
+    <audio id="snd-spin" src="baraban.mp3" preload="auto"></audio>
+    <audio id="snd-click" src="button.mp3" preload="auto"></audio>
+
+    <!-- 1-SAHIFA -->
+    <div id="page1" class="page active">
+        <div class="welcome-sidebar">
+            <h3>Xush kelibsiz!</h3>
+            <p><strong>Abdujalolov Jamoliddin</strong> va <strong>Abdurazoqov Abbos</strong> sizni kutib oladi.</p>
+            <p>Mavzu: 9-sinf Geografiya</p>
+            <p>Yaratuvchi: <span style="color: gold;">Abdurazoqov Abbos</span></p>
+        </div>
+        <button class="master-btn pulse" onclick="navigate(2)" style="position:absolute; bottom:80px; right:30px;">O'yinni boshlash</button>
+    </div>
+
+    <!-- 2-SAHIFA -->
+    <div id="page2" class="page">
+        <button class="nav-link" style="left:15px;" onclick="navigate(1)">ORQAGA</button>
+        <button class="nav-link" style="right:15px;" onclick="navigate(3)">3-SAHIFA</button>
+        
+        <div id="display-winner" style="color:white; font-size:28px; font-weight:bold; margin-bottom:15px; height:35px; text-shadow: 0 0 10px gold;"></div>
+
+        <div class="wheel-wrapper">
+            <div class="pointer-needle"></div>
+            <canvas id="main-wheel"></canvas>
+        </div>
+        
+        <button id="spin-trigger" class="master-btn" onclick="executeSpin()">AYLANTIRISH (10 soniya)</button>
+
+        <!-- Germaniya Savollari -->
+        <div id="germany-overlay" class="overlay-screen">
+            <h1 style="color:gold; text-shadow: 2px 2px #000;">Germaniya Federativ Respublikasi</h1>
+            <p style="color:white">Savol raqamini tanlang:</p>
+            <div class="grid-system" id="germany-grid"></div>
+        </div>
+    </div>
+
+    <!-- 3-SAHIFA -->
+    <div id="page3" class="page">
+        <button class="nav-link" style="top:15px; left:15px;" onclick="navigate(2)">ORQAGA</button>
+        <h2 style="color:white; margin-bottom:20px; text-shadow: 0 0 10px cyan;">1-73 betlar: 30 ta savol</h2>
+        <div class="mega-grid" id="common-grid"></div>
+    </div>
+
+    <!-- FINAL SAVOL DISPLAY -->
+    <div id="final-q-container" class="final-q-box">
+        <div id="question-text"></div>
+        <div id="answer-text"></div>
+        <div style="display:flex; gap:20px;">
+            <button class="master-btn" style="background: #28a745; box-shadow: 0 0 15px #28a745;" onclick="revealAnswer()">JAVOBNI KO'RISH</button>
+            <button class="master-btn" style="background: #6c757d; box-shadow: 0 0 15px #6c757d;" onclick="exitQuestion()">ORQAGA</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="social-tag"><img src="telegram.jpg"> @abduraziqov_edits</div>
+        <div>Abdurazoqov Abbos &copy; 2024. Barcha huquqlar himoyalangan.</div>
+        <div class="social-tag"><img src="instagram.jpg"> @abdurazoqov_edits</div>
+    </footer>
+
+    <script>
+        // O'QUVCHILAR RO'YXATI
+        const studentList = [
+            "Marupov Faridun", "Yadonova Shabona", "Raxmatov Islombek", "Birdimurotova Shaxina",
+            "Abdurazoqov Abbos", "Arabov Sherzodjon", "Akramova Kumushoy", "Amriddinova Gulsanam",
+            "Baxriddinov Asadbek", "Buriev Xasan", "Burieva Zuxra", "Bokieva Rano",
+            "Eshpulatov Sheroz", "Esanova Rayxona", "Fayzulloeva Mubina", "Normurotov Bekruz",
+            "Normurodova Shabnam", "Rustamov Sobir", "Raxmatilloeva Yasmina", "Toirova Rayxona",
+            "Tursunpulatova Kumush", "Xudoynazarova Dilbar", "Yarkinboiev Sarvarbek", "Bo‘ymamatov Ahmadjon",
+            "Abdujalolov Jamoliddin", "Fazliddinova Dildora", "Abdurashidova Charos", "Negmatov Lochinbek"
+        ];
+
+        // Ismlarni "Ism F." ko'rinishiga keltirish
+        let students = studentList.map(full => {
+            let parts = full.split(' ');
+            if (parts.length > 1) {
+                // Agar "Marupov Faridun" bo'lsa -> "Faridun M."
+                return parts[1] + " " + parts[0][0] + ".";
+            }
+            return full;
+        });
+
+        // GERMANIYA SAVOLLARI (15 ta)
+        const germanyQuestions = [
+            {q:"Germaniya maydoni qancha?", a:"357,4 ming km2"},
+            {q:"Germaniya poytaxti qaysi shahar?", a:"Berlin shahri"},
+            {q:"Germaniya necha federal yerga bo'linadi?", a:"16 ta"},
+            {q:"Germaniyaning eng baland nuqtasi qaysi?", a:"Alp tog'laridagi Sugshpitse (2962 m)"},
+            {q:"Germaniya davlat tuzumi qanday?", a:"Federativ davlat"},
+            {q:"Ijro hokimiyati rahbari kim?", a:"Federal kansler"},
+            {q:"Germaniyaning eng yirik daryolari?", a:"Reyn, Dunay, Elba, Vezer"},
+            {q:"Germaniya aholisi (2018-y)?", a:"82,8 mln kishi"},
+            {q:"Eng yirik moliya markazi?", a:"Frankfurt-Mayn"},
+            {q:"Germaniya qachon birlashgan?", a:"1990-yil 3-oktabr"},
+            {q:"Avtomobil markalarini ayting?", a:"Mercedes, BMW, VW, Audi, Porsche"},
+            {q:"Shimoli-g'arbda qaysi dengiz bor?", a:"Shimoliy dengiz"},
+            {q:"Aholining diniy tarkibi qanday?", a:"Protestantlar va Katoliklar"},
+            {q:"Eng yirik port shahri?", a:"Gamburg"},
+            {q:"Germaniya YIM bo'yicha dunyoda?", a:"4-o'rinda (Yevropada 1-o'rin)"}
+        ];
+
+        // UMUMIY SAVOLLAR (30 ta - 1-73 betlar)
+        const commonQuestions = [
+            {q:"Jahonda nechta suveren davlat bor?", a:"194 ta"},
+            {q:"Maydoni bo'yicha 1-o'rindagi davlat?", a:"Rossiya (17,1 mln km2)"},
+            {q:"Mitti davlatlarga misol keltiring?", a:"Vatikan, Monako, San-Marino"},
+            {q:"Urbanizatsiya nima?", a:"Shaharlarning o'sishi va salmog'i ortishi"},
+            {q:"Katta yettilik davlatlari?", a:"AQSH, Yaponiya, Germaniya, Fransiya, B.Britaniya, Italiya, Kanada"},
+            {q:"Monarxiya nima?", a:"Hokimiyat meros bo'lib o'tadigan boshqaruv shakli"},
+            {q:"Federativ davlatlar soni qancha?", a:"28 ta (2018-y)"},
+            {q:"Demografik portlash qachon bo'ldi?", a:"XX asrning 2-yarmida"},
+            {q:"Eng sersuv daryo qaysi?", a:"Amazonka (Janubiy Amerika)"},
+            {q:"Chuchuk suv zaxirasi ko'p davlatlar?", a:"Braziliya, Rossiya, Kanada"},
+            {q:"Siyosiy xarita nima?", a:"Dunyodagi davlatlar va chegaralar aks etgan xarita"},
+            {q:"OPEK tashkiloti maqsadi?", a:"Neft eksportini tartibga solish"},
+            {q:"Eng ko'p aholili davlat (2018)?", a:"Xitoy"},
+            {q:"Antarktidada doimiy aholi bormi?", a:"Yo'q, faqat ilmiy stansiyalar"},
+            {q:"Aholi zichligi nima?", a:"1 km2 maydondagi aholi soni"},
+            {q:"Xalqaro mehnat taqsimoti nima?", a:"Davlatlarning ma'lum mahsulotga ixtisoslashuvi"},
+            {q:"Global ekologik muammolar?", a:"Issiqxona samarasi, Ozon tuynugi"},
+            {q:"YMM nima?", a:"Yalpi Milliy Mahsulot"},
+            {q:"FTI nima?", a:"Fan-Texnika Inqilobi"},
+            {q:"Eng yirik orol davlat?", a:"Indoneziya"},
+            {q:"Saxel o'lkasi qayerda?", a:"Afrikada, Sahroi Kabirdan janubda"},
+            {q:"Issiqxona samarasi sababi?", a:"Karbonat angidrid gazining ko'payishi"},
+            {q:"Britaniya Hamdo'stligi rahbari?", a:"Buyuk Britaniya monarxi"},
+            {q:"Unitar davlat nima?", a:"Yagona qonun va markaziy boshqaruvli davlat"},
+            {q:"Jahon aholisining necha foizi Osiyoda?", a:"Deayarli 60%"},
+            {q:"Eng katta megalopolis?", a:"Tokaydo (Yaponiya)"},
+            {q:"Anklav davlat nima?", a:"Boshqa davlat hududi ichidagi davlat (Vatikan)"},
+            {q:"Qayta tiklanmaydigan resurs?", a:"Foydali qazilmalar (neft, gaz)"},
+            {q:"Barcha huquqlar kimniki?", a:"Abdurazoqov Abbos"},
+            {q:"Sayt mualliflari?", a:"Abdujalolov Jamoliddin va Abdurazoqov Abbos"}
+        ];
+
+        let currentRotation = 0;
+        const canvas = document.getElementById('main-wheel');
+        const ctx = canvas.getContext('2d');
+
+        function navigate(n) {
+            playSnd('snd-click');
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + n).classList.add('active');
+            if(n === 2) renderWheel();
+            if(n === 3) buildQuestionGrid('common-grid', commonQuestions, true);
+        }
+
+        function playSnd(id) {
+            let s = document.getElementById(id);
+            s.currentTime = 0;
+            s.play();
+        }
+
+        function renderWheel() {
+            const count = students.length;
+            const step = (Math.PI * 2) / count;
+            canvas.width = 500; canvas.height = 500;
+            ctx.clearRect(0, 0, 500, 500);
+
+            students.forEach((name, i) => {
+                ctx.fillStyle = `hsl(${i * (360 / count)}, 80%, 50%)`;
+                ctx.beginPath();
+                ctx.moveTo(250, 250);
+                ctx.arc(250, 250, 240, i * step, (i + 1) * step);
+                ctx.fill();
+                ctx.save();
+                ctx.translate(250, 250);
+                ctx.rotate(i * step + step / 2);
+                ctx.fillStyle = "white";
+                ctx.font = "bold 13px Arial";
+                ctx.fillText(name, 110, 5);
+                ctx.restore();
+            });
+        }
+
+        function executeSpin() {
+            if(students.length === 0) return alert("Hamma ishtirok etdi!");
+            playSnd('snd-click');
+            playSnd('snd-spin');
+            
+            const btn = document.getElementById('spin-trigger');
+            btn.disabled = true;
+
+            const extraRot = 360 * 15 + Math.random() * 360; // Kamida 15 aylanish
+            currentRotation += extraRot;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                const realDeg = currentRotation % 360;
+                const step = 360 / students.length;
+                const winnerIdx = Math.floor((360 - realDeg) / step) % students.length;
+                const winner = students[winnerIdx];
+                
+                document.getElementById('display-winner').innerText = "Tanlandi: " + winner;
+                students.splice(winnerIdx, 1); // O'quvchini ro'yxatdan o'chirish
+
+                setTimeout(() => {
+                    document.getElementById('germany-overlay').style.display = 'block';
+                    buildQuestionGrid('germany-grid', germanyQuestions, false);
+                    btn.disabled = false;
+                    renderWheel();
+                }, 1000);
+            }, 10000); // 10 soniya
+        }
+
+        function buildQuestionGrid(containerId, dataSrc, isColorful) {
+            const wrapper = document.getElementById(containerId);
+            wrapper.innerHTML = '';
+            dataSrc.forEach((item, i) => {
+                const card = document.createElement('div');
+                card.className = 'q-card' + (isColorful ? ' rainbow-card' : '');
+                if(isColorful) card.style.background = `hsl(${i * (360/30)}, 70%, 45%)`;
+                card.innerText = i + 1;
+                if(item.isUsed) card.classList.add('locked');
+                
+                card.onclick = () => {
+                    item.isUsed = true;
+                    card.classList.add('locked');
+                    openQuestion(item);
+                };
+                wrapper.appendChild(card);
+            });
+        }
+
+        function openQuestion(obj) {
+            playSnd('snd-click');
+            document.getElementById('final-q-container').style.display = 'flex';
+            document.getElementById('question-text').innerText = obj.q;
+            document.getElementById('answer-text').innerText = "JAVOB: " + obj.a;
+            document.getElementById('answer-text').style.display = 'none';
+        }
+
+        function revealAnswer() {
+            playSnd('snd-click');
+            document.getElementById('answer-text').style.display = 'block';
+        }
+
+        function exitQuestion() {
+            playSnd('snd-click');
+            document.getElementById('final-q-container').style.display = 'none';
+            document.getElementById('germany-overlay').style.display = 'none';
+        }
+
+    </script>
+</body>
+</html>
